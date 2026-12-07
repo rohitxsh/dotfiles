@@ -1,0 +1,52 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: shellcheck -S warning install.sh home/.config/shell/aliases.sh
+
+  install:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:trixie", "ubuntu:24.04", "ubuntu:26.04"]
+    container: ${{ matrix.image }}
+    steps:
+      - run: apt-get update -qq && apt-get install -y -qq git ca-certificates >/dev/null
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install, then re-run (idempotent)
+        run: |
+          cp /etc/skel/.bashrc /etc/skel/.profile "$HOME/" 2>/dev/null || true
+          ./install.sh
+          ./install.sh | tee second.log
+          test "$(grep -c '^# >>> dotfiles >>>' "$HOME/.bashrc")" = 1
+      - name: A person's shell gets the aliases
+        run: |
+          zsh -ic 'alias ls' | grep -q eza
+          zsh -ic 'alias nano' | grep -q micro
+          bash -ic 'alias cat' 2>/dev/null | grep -q bat
+      - name: Scripts and agents keep the stock tools
+        run: |
+          test "$(bash -c 'type -t cat')" = file
+          test "$(bash -lc 'type -t cat')" = file
+          test "$(HERMES_SESSION_ID=x bash -ic 'type -t cat' 2>/dev/null)" = file
+      - name: Uninstall removes the block
+        run: |
+          ./install.sh --uninstall
+          ! grep -q 'dotfiles >>>' "$HOME/.bashrc"
