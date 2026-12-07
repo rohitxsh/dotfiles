@@ -15,7 +15,8 @@ git clone https://github.com/rohitxsh/dotfiles && cd dotfiles && ./install.sh
 ```
 
 Open a new SSH session afterwards. Prompt icons need a [Nerd Font](https://www.nerdfonts.com/) in your terminal, for
-example MesloLGS NF.
+example Cascadia Code NF (Microsoft's, in the [cascadia-code releases](https://github.com/microsoft/cascadia-code/releases)) or
+MesloLGS NF.
 
 ## What you get
 

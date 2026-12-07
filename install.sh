@@ -125,4 +125,4 @@ strip_block "$HOME/.bashrc"
 } >> "$HOME/.bashrc"
 echo "   added"
 
-say "done: open a new SSH session. Icons need a Nerd Font in your terminal (for example MesloLGS NF)."
+say "done: open a new SSH session. Icons need a Nerd Font in your terminal (for example Cascadia Code NF)."
