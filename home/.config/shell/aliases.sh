@@ -10,7 +10,7 @@ _dotfiles_has() { command -v "$1" >/dev/null 2>&1; }
 alias sudo='sudo '                       # aliases also work after sudo
 _dotfiles_has batcat && alias bat='batcat'   # Debian/Ubuntu name the binary batcat
 if _dotfiles_has bat || _dotfiles_has batcat; then
-  alias cat='bat'                        # bat prints plain text when its output is piped
+  alias cat='bat --paging=never --style=plain'   # whole file, no pager or line numbers: copyable from the terminal
 fi
 _dotfiles_has rg && alias grep='rg'
 _dotfiles_has fdfind && ! _dotfiles_has fd && alias fd='fdfind'

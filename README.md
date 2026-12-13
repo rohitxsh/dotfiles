@@ -30,7 +30,7 @@ MesloLGS NF.
 | `z <dir>` | `zoxide`, then `ls` | jumps to a folder you've visited, then lists it |
 | `fzm` | `fd` + `fzf` + `micro` | pick a file and open it |
 
-Also installed: fzf, htop, ncdu, tmux, jq. micro uses the system clipboard, and `Alt-/` or `Ctrl-_` comments lines.
+Also installed: fzf, htop, ncdu, tmux, jq. micro copies through the terminal (OSC 52), so `Ctrl-C` in micro lands on your own machine's clipboard even over SSH; `cat` (bat) prints the whole file without a pager or line numbers, so you can select it in the terminal; and `Alt-/` or `Ctrl-_` comments lines.
 
 ## How it stays out of the way
 
