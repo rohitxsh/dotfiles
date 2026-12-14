@@ -7,8 +7,8 @@ export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME="powerlevel10k/powerlevel10k"
 plugins=(
   git
-  zsh-syntax-highlighting
   zsh-autosuggestions
+  zsh-syntax-highlighting   # must stay last
 )
 # Oh My Zsh and the plugins are pinned by install.sh; re-run it to update them instead of the built-in updater.
 zstyle ':omz:update' mode disabled
