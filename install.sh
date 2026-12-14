@@ -5,9 +5,11 @@
 #   ./install.sh                  packages (via sudo or as root), pinned Oh My Zsh + theme + plugins, dotfiles
 #   ./install.sh --no-packages    skip apt (tools you lack simply get no alias)
 #   ./install.sh --no-zsh-switch  keep bash for SSH logins; the aliases still load in bash
-#   ./install.sh --uninstall      remove the .bashrc block (restore backups of other files yourself)
+#   ./install.sh --uninstall      remove the .bashrc block
+#   ./install.sh --uninstall --restore   also put back the newest backup of each file it replaced
 #
-# Safe to re-run. A file it replaces is kept as <file>.bak-dotfiles-<date>. Nothing changes for scripts, cron jobs or
+# Safe to re-run. A file it replaces is kept as <file>.bak-dotfiles-<date>, with a warning when you had edited it
+# since the last install (keep personal changes in ~/.zshrc.local instead). Nothing changes for scripts, cron jobs or
 # AI agents: everything loads only in interactive shells, and a person's SSH login switches to zsh from ~/.bashrc
 # instead of changing the account's login shell.
 set -euo pipefail
@@ -22,15 +24,18 @@ PINS=(
   "zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions.git 85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5"
   "zsh-syntax-highlighting https://github.com/zsh-users/zsh-syntax-highlighting.git 1d85c692615a25fe2293bdd44b34c217d5d2bf04"
 )
+FILES=(.zshrc .zprofile .p10k.zsh .config/shell/aliases.sh .config/micro/settings.json .config/micro/bindings.json)
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/installed.sha256"   # what this installer last wrote
 BEGIN="# >>> dotfiles >>>"
 END="# <<< dotfiles <<<"
 
-packages=1 zsh_switch=1 uninstall=0
+packages=1 zsh_switch=1 uninstall=0 restore=0
 for a in "$@"; do
   case "$a" in
     --no-packages) packages=0 ;;
     --no-zsh-switch) zsh_switch=0 ;;
     --uninstall) uninstall=1 ;;
+    --restore) restore=1 ;;
     -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
     *) echo "unknown option: $a" >&2; exit 2 ;;
   esac
@@ -45,20 +50,43 @@ strip_block() {
   cat "$1.tmp-dotfiles" > "$1"; rm -f "$1.tmp-dotfiles"
 }
 
+if [ "$restore" = 1 ] && [ "$uninstall" = 0 ]; then echo "--restore goes with --uninstall" >&2; exit 2; fi
 if [ "$uninstall" = 1 ]; then
   strip_block "$HOME/.bashrc"
-  say "removed the dotfiles block from ~/.bashrc; ~/.zshrc and the other files keep their .bak-dotfiles-* backups"
+  say "removed the dotfiles block from ~/.bashrc"
+  if [ "$restore" = 1 ]; then
+    for f in "${FILES[@]}"; do
+      newest=$(ls -1 "$HOME/$f".bak-dotfiles-* 2>/dev/null | sort | tail -n 1 || true)
+      if [ -n "$newest" ]; then cp -p "$newest" "$HOME/$f"; echo "   restored ~/$f from ${newest##*/}"; fi
+    done
+    rm -f "$STATE"
+  else
+    say "the replaced files keep their .bak-dotfiles-* backups (--uninstall --restore puts them back)"
+  fi
   exit 0
 fi
 
-# Install a file from home/ unless it is already identical; back up what it replaces.
+# The checksum this installer recorded for a file the last time it wrote it (empty when unknown).
+last_written() { [ -f "$STATE" ] && awk -v f="$1" '$2 == f {print $1}' "$STATE" || true; }
+
+# Install a file from home/ unless it is already identical; back up what it replaces, and warn when the file
+# being replaced was edited since this installer last wrote it.
 put() {
-  local src="$DIR/home/$1" dst="$HOME/$1"
-  mkdir -p "$(dirname "$dst")"
-  if [ -f "$dst" ] && cmp -s "$src" "$dst"; then return 0; fi
-  [ -e "$dst" ] && cp -p "$dst" "$dst.bak-dotfiles-$STAMP"
-  cp "$src" "$dst"
-  echo "   $1"
+  local src="$DIR/home/$1" dst="$HOME/$1" was now
+  mkdir -p "$(dirname "$dst")" "$(dirname "$STATE")"
+  now=$(sha256sum "$src" | cut -d' ' -f1)
+  if ! { [ -f "$dst" ] && cmp -s "$src" "$dst"; }; then
+    if [ -e "$dst" ]; then
+      cp -p "$dst" "$dst.bak-dotfiles-$STAMP"
+      was=$(last_written "$1")
+      if [ -n "$was" ] && [ "$(sha256sum "$dst" | cut -d' ' -f1)" != "$was" ]; then
+        echo "   warning: you had edited ~/$1; your version is kept as ~/$1.bak-dotfiles-$STAMP (personal changes belong in ~/.zshrc.local)"
+      fi
+    fi
+    cp "$src" "$dst"
+    echo "   $1"
+  fi
+  { grep -v "  $1\$" "$STATE" 2>/dev/null || true; echo "$now  $1"; } > "$STATE.tmp" && mv "$STATE.tmp" "$STATE"
 }
 
 # Clone or move a repository to its pinned commit.
@@ -100,11 +128,7 @@ for entry in "${PINS[@]}"; do
 done
 
 say "dotfiles"
-put .zshrc
-put .p10k.zsh
-put .config/shell/aliases.sh
-put .config/micro/settings.json
-put .config/micro/bindings.json
+for f in "${FILES[@]}"; do put "$f"; done
 
 say ".bashrc block"
 touch "$HOME/.bashrc"

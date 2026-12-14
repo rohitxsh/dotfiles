@@ -22,15 +22,15 @@ MesloLGS NF.
 
 | Command | Runs | Notes |
 |---|---|---|
-| `ls` | `eza -la --icons --group-directories-first` | `ll` without hidden files, `lt` for a two-level tree |
+| `ll` | `eza -la --icons --group-directories-first` | `lt` for a two-level tree; `ls` stays the stock `ls`, so its flags (`ls -ltr`) keep working |
 | `cat` | `bat` | syntax highlighting; plain output when piped |
-| `grep` | `rg` (ripgrep) | |
 | `fd` | `fdfind` | Debian and Ubuntu name the binary `fdfind` |
+| `Ctrl-R`, `Ctrl-T`, `Alt-C` | fzf | fuzzy history search, insert a file path, jump into a folder |
 | `nano` | `micro` | `EDITOR` and `VISUAL` are set to micro too |
-| `z <dir>` | `zoxide`, then `ls` | jumps to a folder you've visited, then lists it |
+| `z <dir>` | `zoxide`, then `ll` | jumps to a folder you've visited, then lists it |
 | `fzm` | `fd` + `fzf` + `micro` | pick a file and open it |
 
-Also installed: fzf, htop, ncdu, tmux, jq. micro copies through the terminal (OSC 52), so `Ctrl-C` in micro lands on your own machine's clipboard even over SSH; `cat` (bat) prints the whole file without a pager or line numbers, so you can select it in the terminal; and `Alt-/` or `Ctrl-_` comments lines.
+Also installed: ripgrep (`rg`; `grep` stays the stock grep, since their flags differ), htop, ncdu, tmux, jq. micro copies through the terminal (OSC 52), so `Ctrl-C` in micro lands on your own machine's clipboard even over SSH; `cat` (bat) prints the whole file without a pager or line numbers, so you can select it in the terminal; and `Alt-/` or `Ctrl-_` comments lines.
 
 ## How it stays out of the way
 
@@ -44,7 +44,10 @@ Also installed: fzf, htop, ncdu, tmux, jq. micro copies through the terminal (OS
   - The installer runs again without changing anything twice.
   - It backs up every file it replaces as `<file>.bak-dotfiles-<date>`.
   - It pins Oh My Zsh, the theme and the plugins to tested commits (the `PINS` list in `install.sh`).
-- **Room for your own settings.** Machine-specific lines go in `~/.zshrc.local`, which is never overwritten.
+- **Your PATH stays the same in zsh.** `~/.zprofile` loads `~/.profile`, so `~/.local/bin`, `~/bin` and the exports there
+  apply in zsh too.
+- **Room for your own settings.** Machine-specific lines go in `~/.zshrc.local`, which is never overwritten. If you edit
+  a managed file instead, the next install warns you and keeps your version as a backup.
 
 ## Options
 
@@ -53,14 +56,15 @@ Also installed: fzf, htop, ncdu, tmux, jq. micro copies through the terminal (OS
 ./install.sh --no-packages    skip apt; tools you lack simply get no alias
 ./install.sh --no-zsh-switch  keep bash for SSH logins; the aliases still load in bash
 ./install.sh --uninstall      remove the ~/.bashrc block
+./install.sh --uninstall --restore   also put back the newest backup of each replaced file
 ```
 
-Run it as the user you want to set up; root works too (no sudo needed then). Tested in CI on Debian 13, Ubuntu 24.04
-and Ubuntu 26.04.
+Run it as the user you want to set up; root works too (no sudo needed then). Tested in CI on Debian 12 and 13 and
+Ubuntu 24.04 and 26.04. Debian 12 and Ubuntu 22.04 don't package eza, so `ll` and `lt` are simply absent there.
 
 ## Files
 
-- `home/.zshrc`, `home/.p10k.zsh`: zsh and the prompt (run `p10k configure` to redesign it).
+- `home/.zshrc`, `home/.zprofile`, `home/.p10k.zsh`: zsh, its login setup and the prompt (run `p10k configure` to redesign it).
 - `home/.config/shell/aliases.sh`: the aliases, shared by zsh and bash.
 - `home/.config/micro/`: micro settings and key bindings.
 

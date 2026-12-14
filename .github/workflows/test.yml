@@ -13,7 +13,7 @@ jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
       - run: shellcheck -S warning install.sh home/.config/shell/aliases.sh
@@ -23,11 +23,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ["debian:trixie", "ubuntu:24.04", "ubuntu:26.04"]
+        image: ["debian:bookworm", "debian:trixie", "ubuntu:24.04", "ubuntu:26.04"]
     container: ${{ matrix.image }}
     steps:
       - run: apt-get update -qq && apt-get install -y -qq git ca-certificates >/dev/null
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
       - name: Install, then re-run (idempotent)
@@ -38,15 +38,34 @@ jobs:
           test "$(grep -c '^# >>> dotfiles >>>' "$HOME/.bashrc")" = 1
       - name: A person's shell gets the aliases
         run: |
-          zsh -ic 'alias ls' | grep -q eza
+          if command -v eza >/dev/null; then zsh -ic 'alias ll' | grep -q eza; fi
           zsh -ic 'alias nano' | grep -q micro
           bash -ic 'alias cat' 2>/dev/null | grep -q bat
+          ! zsh -ic 'alias ls' 2>/dev/null | grep -q eza
+          ! zsh -ic 'alias grep' 2>/dev/null | grep -q rg
+          # minimal container images strip /usr/share/doc, where older fzf packages keep their key bindings
+          if fzf --zsh >/dev/null 2>&1 || [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]; then
+            zsh -ic 'bindkey' | grep -q fzf-history-widget
+          fi
+      - name: A login zsh keeps PATH and exports from ~/.profile
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          echo 'export DOTFILES_PROFILE_TEST=1' >> "$HOME/.profile"
+          zsh -l -i -c 'echo "$PATH"' | grep -q "$HOME/.local/bin"
+          test "$(zsh -l -i -c 'echo "$DOTFILES_PROFILE_TEST"' | tail -n 1)" = 1
+      - name: An edited file is backed up with a warning
+        run: |
+          echo '# my edit' >> "$HOME/.zshrc"
+          ./install.sh --no-packages | tee third.log
+          grep -q 'warning: you had edited ~/.zshrc' third.log
+          ls "$HOME"/.zshrc.bak-dotfiles-* >/dev/null
       - name: Scripts and agents keep the stock tools
         run: |
           test "$(bash -c 'type -t cat')" = file
           test "$(bash -lc 'type -t cat')" = file
           test "$(HERMES_SESSION_ID=x bash -ic 'type -t cat' 2>/dev/null)" = file
-      - name: Uninstall removes the block
+      - name: Uninstall removes the block; --restore puts backups back
         run: |
-          ./install.sh --uninstall
+          ./install.sh --uninstall --restore
           ! grep -q 'dotfiles >>>' "$HOME/.bashrc"
+          grep -q '# my edit' "$HOME/.zshrc"
