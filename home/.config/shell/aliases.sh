@@ -42,6 +42,7 @@ if _dotfiles_has fzf; then
   if fzf --"$_dotfiles_sh" >/dev/null 2>&1; then
     eval "$(fzf --"$_dotfiles_sh")"                            # fzf 0.48 and newer
   elif [ -f "/usr/share/doc/fzf/examples/key-bindings.$_dotfiles_sh" ]; then
+    # shellcheck disable=SC1090  # the zsh or bash variant of the packaged file
     . "/usr/share/doc/fzf/examples/key-bindings.$_dotfiles_sh"  # older Debian/Ubuntu packages
   fi
   unset _dotfiles_sh

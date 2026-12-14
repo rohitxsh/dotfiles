@@ -61,7 +61,7 @@ if [ "$uninstall" = 1 ]; then
     done
     rm -f "$STATE"
   else
-    say "~/.zshrc and the other files keep their .bak-dotfiles-* backups (--uninstall --restore puts them back)"
+    say "the replaced files keep their .bak-dotfiles-* backups (--uninstall --restore puts them back)"
   fi
   exit 0
 fi

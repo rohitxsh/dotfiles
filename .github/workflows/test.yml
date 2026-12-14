@@ -43,7 +43,10 @@ jobs:
           bash -ic 'alias cat' 2>/dev/null | grep -q bat
           ! zsh -ic 'alias ls' 2>/dev/null | grep -q eza
           ! zsh -ic 'alias grep' 2>/dev/null | grep -q rg
-          zsh -ic 'bindkey' | grep -q fzf-history-widget
+          # minimal container images strip /usr/share/doc, where older fzf packages keep their key bindings
+          if fzf --zsh >/dev/null 2>&1 || [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]; then
+            zsh -ic 'bindkey' | grep -q fzf-history-widget
+          fi
       - name: A login zsh keeps PATH and exports from ~/.profile
         run: |
           mkdir -p "$HOME/.local/bin"
