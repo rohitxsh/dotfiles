@@ -8,7 +8,7 @@ My terminal setup for Debian and Ubuntu servers (Proxmox VE included), in one id
 - modern replacements for everyday commands;
 - micro as the editor.
 
-It is built for machines that also run scripts or AI agents, so it changes nothing for them. Everything loads only in a person's interactive shell, and the account's login shell is left alone.
+It is built for machines that also run scripts or AI agents, so it changes nothing for them. Everything loads only when a person is typing at a prompt, and the account's login shell is left alone.
 
 ```bash
 git clone https://github.com/rohitxsh/dotfiles && cd dotfiles && ./install.sh
@@ -23,7 +23,7 @@ MesloLGS NF.
 | Command | Runs | Notes |
 |---|---|---|
 | `ll` | `eza -la --icons --group-directories-first` | `lt` for a two-level tree; `ls` stays the stock `ls`, so its flags (`ls -ltr`) keep working |
-| `cat` | `bat` | syntax highlighting; plain output when piped |
+| `cat` | `bat` | syntax highlighting; plain output when piped, and the stock `cat` when you give an option (`cat -v`) |
 | `fd` | `fdfind` | Debian and Ubuntu name the binary `fdfind` |
 | `Ctrl-R`, `Ctrl-T`, `Alt-C` | fzf | fuzzy history search, insert a file path, jump into a folder |
 | `nano` | `micro` | `EDITOR` and `VISUAL` are set to micro too |
@@ -34,11 +34,15 @@ Also installed: ripgrep (`rg`; `grep` stays the stock grep, since their flags di
 
 ## How it stays out of the way
 
-- **Aliases only for people.** They load only in interactive shells. Scripts, cron jobs and `bash -c` commands keep the
-  stock tools, and so do [Hermes Agent](https://github.com/NousResearch/hermes-agent) sessions (`HERMES_SESSION_ID` or
-  `HERMES_HOME` set).
+- **Only for people.** One small file decides, `~/.config/shell/person.sh`. These keep the stock shell and tools:
+  - scripts, cron jobs and `ssh host command`;
+  - any shell that is given a command, interactive ones too (`bash -lic '...'`, `zsh -ic '...'`);
+  - shells started by [Hermes Agent](https://github.com/NousResearch/hermes-agent), Claude Code and Codex, recognised by
+    the variables they set. For another agent, add its variable to `person.sh`.
+- **No silent surprises.** `grep` searches every folder (Oh My Zsh's own alias skips `.git`, `.venv` and others), and Oh
+  My Zsh's git plugin is left out, because some of its shortcuts discard work.
 - **Login shell unchanged.** The account's login shell stays bash. A block in `~/.bashrc` switches a person's
-  interactive SSH login to zsh. Set `DOTFILES_NO_ZSH=1` to stay in bash for one session, or install with
+  SSH login to zsh. Set `DOTFILES_NO_ZSH=1` to stay in bash for one session, or install with
   `--no-zsh-switch`.
 - **Safe to re-run.**
   - The installer runs again without changing anything twice.
@@ -65,6 +69,7 @@ Ubuntu 24.04 and 26.04. Debian 12 and Ubuntu 22.04 don't package eza, so `ll` an
 ## Files
 
 - `home/.zshrc`, `home/.zprofile`, `home/.p10k.zsh`: zsh, its login setup and the prompt (run `p10k configure` to redesign it).
+- `home/.config/shell/person.sh`: the check that keeps scripts and agents on the stock tools.
 - `home/.config/shell/aliases.sh`: the aliases, shared by zsh and bash.
 - `home/.config/micro/`: micro settings and key bindings.
 

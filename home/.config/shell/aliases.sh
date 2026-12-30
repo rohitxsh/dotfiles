@@ -1,16 +1,19 @@
 # shellcheck shell=bash
-# Aliases and helpers for a person's interactive shell (zsh or bash). Scripts, cron and AI agents keep the stock
-# tools: this file returns at once in a non-interactive shell or a Hermes Agent session. Each alias is set only when
-# its tool is installed.
-case $- in *i*) ;; *) return 0 ;; esac
-[ -n "${HERMES_SESSION_ID:-}${HERMES_HOME:-}" ] && return 0
+# Aliases and helpers for a person's interactive shell (zsh or bash). ~/.bashrc and ~/.zshrc load this file only when
+# person.sh says so; scripts, cron and AI agents keep the stock tools. Each alias is set only when its tool is installed.
 
 _dotfiles_has() { command -v "$1" >/dev/null 2>&1; }
 
 alias sudo='sudo '                       # aliases also work after sudo
-_dotfiles_has batcat && alias bat='batcat'   # Debian/Ubuntu name the binary batcat
+_dotfiles_bat=bat
+_dotfiles_has batcat && _dotfiles_bat=batcat && alias bat='batcat'   # Debian/Ubuntu name the binary batcat
 if _dotfiles_has bat || _dotfiles_has batcat; then
-  alias cat='bat --paging=never --style=plain'   # whole file, no pager or line numbers: copyable from the terminal
+  # Whole file, no pager or line numbers: copyable from the terminal. With an option (cat -v), it is the stock cat.
+  cat() {
+    local a
+    for a in "$@"; do case $a in -?*) command cat "$@"; return ;; esac; done
+    command "$_dotfiles_bat" --paging=never --style=plain "$@"
+  }
 fi
 _dotfiles_has fdfind && ! _dotfiles_has fd && alias fd='fdfind'
 # ls stays the stock ls (its flags, e.g. ls -ltr, keep working); eza is on ll and lt
