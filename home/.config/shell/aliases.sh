@@ -6,7 +6,7 @@ _dotfiles_has() { command -v "$1" >/dev/null 2>&1; }
 
 alias sudo='sudo '                       # aliases also work after sudo
 _dotfiles_bat=bat
-_dotfiles_has batcat && _dotfiles_bat=batcat && alias bat='batcat'   # Debian/Ubuntu name the binary batcat
+_dotfiles_has batcat && _dotfiles_bat=batcat && alias bat='batcat'   # some packages name the binary batcat
 if _dotfiles_has bat || _dotfiles_has batcat; then
   # Whole file, no pager or line numbers: copyable from the terminal. With an option (cat -v), it is the stock cat.
   cat() {
@@ -46,7 +46,7 @@ if _dotfiles_has fzf; then
     eval "$(fzf --"$_dotfiles_sh")"                            # fzf 0.48 and newer
   elif [ -f "/usr/share/doc/fzf/examples/key-bindings.$_dotfiles_sh" ]; then
     # shellcheck disable=SC1090  # the zsh or bash variant of the packaged file
-    . "/usr/share/doc/fzf/examples/key-bindings.$_dotfiles_sh"  # older Debian/Ubuntu packages
+    . "/usr/share/doc/fzf/examples/key-bindings.$_dotfiles_sh"  # older packages
   fi
   unset _dotfiles_sh
 fi

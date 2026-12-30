@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# dotfiles installer for Debian and Ubuntu (Proxmox VE included): zsh with Oh My Zsh and Powerlevel10k, modern CLI
-# tools (eza, bat, ripgrep, fd, fzf, zoxide, micro) and their aliases, for the user who runs it (root works too).
+# Terminal setup for Linux: zsh with Oh My Zsh and Powerlevel10k, modern command-line tools (eza, bat, ripgrep, fd,
+# fzf, zoxide, micro) and their aliases, for the user who runs it (root works too). Packages come from apt.
 #
 #   ./install.sh                  packages (via sudo or as root), pinned Oh My Zsh + theme + plugins, dotfiles
 #   ./install.sh --no-packages    skip apt (tools you lack simply get no alias)
