@@ -77,6 +77,7 @@ alias with it (without eza, there is no `ll` or `lt`). Every change is tested on
 - `home/.config/shell/aliases.sh`: the aliases, shared by zsh and bash.
 - `home/.config/micro/`: micro settings and key bindings.
 - `windows/`: the same setup for PowerShell 7 on Windows, installed separately; `install.sh` never touches it.
+- `macos/`: the Homebrew packages and the PATH line for a Mac, where `install.sh` runs with `--no-packages --no-zsh-switch`.
 
 ## License
 

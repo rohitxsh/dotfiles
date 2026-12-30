@@ -1,0 +1,13 @@
+# The tools install.sh takes from apt on Linux. macOS already ships zsh, git and curl.
+brew "eza"
+brew "bat"
+brew "micro"
+brew "fzf"
+brew "ripgrep"
+brew "fd"
+brew "zoxide"
+brew "htop"
+brew "ncdu"
+brew "tmux"
+brew "jq"
+cask "font-cascadia-code-nf"
