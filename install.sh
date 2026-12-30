@@ -10,8 +10,8 @@
 #
 # Safe to re-run. A file it replaces is kept as <file>.bak-dotfiles-<date>, with a warning when you had edited it
 # since the last install (keep personal changes in ~/.zshrc.local instead). Nothing changes for scripts, cron jobs or
-# AI agents: everything loads only in interactive shells, and a person's SSH login switches to zsh from ~/.bashrc
-# instead of changing the account's login shell.
+# AI agents: everything loads only when a person is typing at a prompt (home/.config/shell/person.sh), and a person's
+# SSH login switches to zsh from ~/.bashrc instead of changing the account's login shell.
 set -euo pipefail
 
 DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -24,7 +24,7 @@ PINS=(
   "zsh-autosuggestions https://github.com/zsh-users/zsh-autosuggestions.git 85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5"
   "zsh-syntax-highlighting https://github.com/zsh-users/zsh-syntax-highlighting.git 1d85c692615a25fe2293bdd44b34c217d5d2bf04"
 )
-FILES=(.zshrc .zprofile .p10k.zsh .config/shell/aliases.sh .config/micro/settings.json .config/micro/bindings.json)
+FILES=(.zshrc .zprofile .p10k.zsh .config/shell/person.sh .config/shell/aliases.sh .config/micro/settings.json .config/micro/bindings.json)
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}/dotfiles/installed.sha256"   # what this installer last wrote
 BEGIN="# >>> dotfiles >>>"
 END="# <<< dotfiles <<<"
@@ -135,8 +135,8 @@ touch "$HOME/.bashrc"
 strip_block "$HOME/.bashrc"
 {
   echo "$BEGIN"
-  echo "# Managed by dotfiles/install.sh; edit outside this block. Loads only in interactive shells, never for agents."
-  echo 'if [[ $- == *i* ]] && [ -z "${HERMES_SESSION_ID:-}${HERMES_HOME:-}" ]; then'
+  echo "# Managed by dotfiles/install.sh; edit outside this block. Loads only for a person at a prompt, never for commands or agents."
+  echo 'if [ -f ~/.config/shell/person.sh ] && . ~/.config/shell/person.sh; then'
   if [ "$zsh_switch" = 1 ]; then
     echo '  # A person'"'"'s SSH login continues in zsh. Set DOTFILES_NO_ZSH=1 to stay in bash for one session.'
     echo '  if shopt -q login_shell && [ -n "${SSH_TTY:-}" ] && [ -t 0 ] && [ -z "${DOTFILES_NO_ZSH:-}" ] && command -v zsh >/dev/null; then'

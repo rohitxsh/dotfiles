@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
           persist-credentials: false
-      - run: shellcheck -S warning install.sh home/.config/shell/aliases.sh
+      - run: shellcheck -S warning install.sh home/.config/shell/person.sh home/.config/shell/aliases.sh
 
   install:
     runs-on: ubuntu-24.04
@@ -38,14 +38,23 @@ jobs:
           test "$(grep -c '^# >>> dotfiles >>>' "$HOME/.bashrc")" = 1
       - name: A person's shell gets the aliases
         run: |
-          if command -v eza >/dev/null; then zsh -ic 'alias ll' | grep -q eza; fi
-          zsh -ic 'alias nano' | grep -q micro
-          bash -ic 'alias cat' 2>/dev/null | grep -q bat
-          ! zsh -ic 'alias ls' 2>/dev/null | grep -q eza
-          ! zsh -ic 'alias grep' 2>/dev/null | grep -q rg
+          # typed at a prompt: a shell that is given a command (-c) stays stock
+          typed() { printf '%s\n' "$2" | "$1" -i 2>/dev/null; }
+          if command -v eza >/dev/null; then typed zsh 'alias ll' | grep -q eza; fi
+          printf 'a\tb\n' > t
+          for sh in zsh bash; do
+            typed "$sh" 'alias nano' | grep -q micro
+            typed "$sh" 'type cat' | grep -q function
+            typed "$sh" 'cat t; echo "rc=$?"' | grep -q rc=0
+            typed "$sh" 'cat -A t' | grep -qF 'a^Ib$'
+          done
+          test "$(typed zsh 'alias ls' | grep -c eza)" = 0
+          test "$(typed zsh 'alias gwipe' | grep -c reset)" = 0
+          mkdir -p search/.git search/.venv && echo needle | tee search/.git/f search/.venv/f >/dev/null
+          test "$(typed zsh 'grep -r needle search' | grep -c needle)" = 2
           # minimal container images strip /usr/share/doc, where older fzf packages keep their key bindings
           if fzf --zsh >/dev/null 2>&1 || [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ]; then
-            zsh -ic 'bindkey' | grep -q fzf-history-widget
+            typed zsh 'bindkey' | grep -q fzf-history-widget
           fi
       - name: A login zsh keeps PATH and exports from ~/.profile
         run: |
@@ -63,9 +72,19 @@ jobs:
         run: |
           test "$(bash -c 'type -t cat')" = file
           test "$(bash -lc 'type -t cat')" = file
-          test "$(HERMES_SESSION_ID=x bash -ic 'type -t cat' 2>/dev/null)" = file
+          test "$(bash -lic 'type -t cat' 2>/dev/null)" = file
+          test "$(zsh -lic 'whence -w cat; alias grep' 2>/dev/null)" = 'cat: command'
+          for v in HERMES_SESSION_ID HERMES_HOME CLAUDECODE CODEX_THREAD_ID CODEX_CI; do
+            echo 'type -t cat' | env "$v=x" bash -i 2>/dev/null | grep -qx file
+            echo 'whence -w cat' | env "$v=x" zsh -i 2>/dev/null | grep -q 'cat: command'
+          done
+      - name: A command over SSH with a terminal runs; a person's login opens zsh
+        run: |
+          export SSH_TTY=/dev/pts/0
+          timeout 20 script -qec "bash -lic 'echo ran-\$((40+2))'" /dev/null </dev/null | grep -q ran-42
+          { sleep 3; echo 'echo "in-zsh-$ZSH_VERSION"'; sleep 2; echo exit; } | timeout 30 script -qec 'bash -li' /dev/null | grep -q 'in-zsh-[0-9]'
       - name: Uninstall removes the block; --restore puts backups back
         run: |
           ./install.sh --uninstall --restore
-          ! grep -q 'dotfiles >>>' "$HOME/.bashrc"
+          test "$(grep -c 'dotfiles >>>' "$HOME/.bashrc")" = 0
           grep -q '# my edit' "$HOME/.zshrc"
