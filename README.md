@@ -76,6 +76,7 @@ alias with it (without eza, there is no `ll` or `lt`). Every change is tested on
 - `home/.config/shell/person.sh`: the check that keeps scripts and agents on the stock tools.
 - `home/.config/shell/aliases.sh`: the aliases, shared by zsh and bash.
 - `home/.config/micro/`: micro settings and key bindings.
+- `windows/`: the same setup for PowerShell 7 on Windows, installed separately; `install.sh` never touches it.
 
 ## License
 

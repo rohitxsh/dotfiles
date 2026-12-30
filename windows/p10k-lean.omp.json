@@ -1,0 +1,26 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 4,
+  "final_space": true,
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        { "type": "path", "style": "plain", "foreground": "31", "template": "{{ .Path }} ", "options": { "style": "powerlevel", "max_width": 80, "right_format": "<39><b>%s</b></>" } },
+        { "type": "git", "style": "plain", "foreground": "76", "options": { "fetch_status": true, "branch_icon": "" },
+          "template": "{{ .HEAD }}{{ if gt .Behind 0 }} ⇣{{ .Behind }}{{ end }}{{ if gt .Ahead 0 }} ⇡{{ .Ahead }}{{ end }}{{ if gt .StashCount 0 }} *{{ .StashCount }}{{ end }}{{ if .Staging.Changed }} <178>+{{ add .Staging.Added .Staging.Modified .Staging.Deleted }}</>{{ end }}{{ if gt (add .Working.Modified .Working.Deleted) 0 }} <178>!{{ add .Working.Modified .Working.Deleted }}</>{{ end }}{{ if gt .Working.Untracked 0 }} <39>?{{ .Working.Untracked }}</>{{ end }} " },
+        { "type": "status", "style": "plain", "foreground": "76", "foreground_templates": ["{{ if .Error }}196{{ end }}"], "template": "❯", "options": { "always_enabled": true } }
+      ]
+    },
+    {
+      "type": "rprompt",
+      "alignment": "right",
+      "segments": [
+        { "type": "executiontime", "style": "plain", "foreground": "101", "template": "{{ .FormattedMs }} ", "options": { "threshold": 3000, "style": "round" } },
+        { "type": "python", "style": "plain", "foreground": "37", "template": "{{ if .Venv }}{{ .Venv }} {{ end }}", "options": { "display_mode": "environment", "fetch_version": false } },
+        { "type": "time", "style": "plain", "foreground": "66", "template": "{{ .CurrentDate | date .Format }}", "options": { "time_format": "03:04:05 PM" } }
+      ]
+    }
+  ]
+}
