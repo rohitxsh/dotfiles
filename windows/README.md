@@ -11,8 +11,10 @@ From the root of the repository, in PowerShell 7:
 'BurntSushi.ripgrep.MSVC', 'zyedidia.micro' | ForEach-Object { winget install --id $_ -e --source winget }
 Install-PSResource PSFzf, Microsoft.WinGet.CommandNotFound
 
-# keep the profile you have, then copy the files
-if (Test-Path $PROFILE) { Copy-Item $PROFILE "$PROFILE.bak-dotfiles-$(Get-Date -Format yyyyMMdd-HHmmss)" }
+# keep the files you have, then copy the new ones
+$stamp = Get-Date -Format yyyyMMdd-HHmmss
+$PROFILE, "$HOME\.config\oh-my-posh\p10k-lean.omp.json", "$HOME\.config\micro\bindings.json" |
+  Where-Object { Test-Path $_ } | ForEach-Object { Copy-Item $_ "$_.bak-dotfiles-$stamp" }
 New-Item -ItemType Directory -Force (Split-Path $PROFILE), "$HOME\.config\oh-my-posh", "$HOME\.config\micro" | Out-Null
 Copy-Item windows\Microsoft.PowerShell_profile.ps1 $PROFILE
 Copy-Item windows\p10k-lean.omp.json "$HOME\.config\oh-my-posh\"

@@ -2,7 +2,7 @@
 # at once when there is no real console, or when pwsh was started to run one command or script (no -NoExit).
 if ([Console]::IsOutputRedirected -or [Console]::IsInputRedirected) { return }
 $startArgs = [Environment]::GetCommandLineArgs()
-if (-not ($startArgs -match '^-noe') -and ($startArgs -match '^-(c|com\w*|cwa|f|fi\w*|e|ec|en\w*|noni\w*)$|\.ps1$')) { return }
+if (-not ($startArgs -match '^(--?|/)noe') -and ($startArgs -match '^(--?|/)(c|com\w*|cwa|f|fi\w*|e|ec|en\w*|noni\w*)$|\.ps1$')) { return }
 
 # Without this, text captured from bat, git and other tools is decoded as cp437 and non-English characters break
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
