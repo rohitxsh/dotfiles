@@ -3,12 +3,15 @@
 [![test](https://github.com/rohitxsh/dotfiles/actions/workflows/test.yml/badge.svg)](https://github.com/rohitxsh/dotfiles/actions/workflows/test.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-My terminal setup for Debian and Ubuntu servers (Proxmox VE included), in one idempotent installer:
+My terminal setup for Linux, in one installer that is safe to re-run:
+
 - zsh with [Oh My Zsh](https://github.com/ohmyzsh/ohmyzsh) and the [Powerlevel10k](https://github.com/romkatv/powerlevel10k) prompt, plus autosuggestions and syntax highlighting;
-- modern replacements for everyday commands;
+- modern command-line tools behind the everyday commands;
 - micro as the editor.
 
-It is built for machines that also run scripts or AI agents, so it changes nothing for them. Everything loads only when a person is typing at a prompt, and the account's login shell is left alone.
+**It is safe for machines that also run AI agents.** The setup loads only when a person is typing at a prompt. Scripts and
+AI agents such as Hermes Agent, Claude Code and Codex keep the standard shell and tools, and the account's login shell is
+left alone.
 
 ```bash
 git clone https://github.com/rohitxsh/dotfiles && cd dotfiles && ./install.sh
@@ -24,15 +27,15 @@ MesloLGS NF.
 |---|---|---|
 | `ll` | `eza -la --icons --group-directories-first` | `lt` for a two-level tree; `ls` stays the stock `ls`, so its flags (`ls -ltr`) keep working |
 | `cat` | `bat` | syntax highlighting; plain output when piped, and the stock `cat` when you give an option (`cat -v`) |
-| `fd` | `fdfind` | Debian and Ubuntu name the binary `fdfind` |
+| `fd` | `fdfind` | only where the package names it `fdfind` |
 | `Ctrl-R`, `Ctrl-T`, `Alt-C` | fzf | fuzzy history search, insert a file path, jump into a folder |
 | `nano` | `micro` | `EDITOR` and `VISUAL` are set to micro too |
 | `z <dir>` | `zoxide`, then `ll` | jumps to a folder you've visited, then lists it |
 | `fzm` | `fd` + `fzf` + `micro` | pick a file and open it |
 
-Also installed: ripgrep (`rg`; `grep` stays the stock grep, since their flags differ), htop, ncdu, tmux, jq. micro copies through the terminal (OSC 52), so `Ctrl-C` in micro lands on your own machine's clipboard even over SSH; `cat` (bat) prints the whole file without a pager or line numbers, so you can select it in the terminal; and `Alt-/` or `Ctrl-_` comments lines.
+Also installed: ripgrep (`rg`; `grep` stays the stock `grep`, with colours), htop, ncdu, tmux, jq. micro copies through the terminal (OSC 52), so `Ctrl-C` in micro lands on your own machine's clipboard even over SSH; `cat` (bat) prints the whole file without a pager or line numbers, so you can select it in the terminal; and `Alt-/` or `Ctrl-_` comments lines.
 
-## How it stays out of the way
+## How it stays out of the way of scripts and AI agents
 
 - **Only for people.** One small file decides, `~/.config/shell/person.sh`. These keep the stock shell and tools:
   - scripts, cron jobs and `ssh host command`;
@@ -63,8 +66,9 @@ Also installed: ripgrep (`rg`; `grep` stays the stock grep, since their flags di
 ./install.sh --uninstall --restore   also put back the newest backup of each replaced file
 ```
 
-Run it as the user you want to set up; root works too (no sudo needed then). Tested in CI on Debian 12 and 13 and
-Ubuntu 24.04 and 26.04. Debian 12 and Ubuntu 22.04 don't package eza, so `ll` and `lt` are simply absent there.
+Run it as the user you want to set up; root works too (no sudo needed then). It installs packages with `apt`; on a Linux
+without `apt`, install the tools yourself and use `--no-packages`. A tool your system doesn't package is skipped, and its
+alias with it (without eza, there is no `ll` or `lt`). Every change is tested on four Linux releases.
 
 ## Files
 
