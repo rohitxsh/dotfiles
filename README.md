@@ -17,9 +17,14 @@ left alone.
 git clone https://github.com/rohitxsh/dotfiles && cd dotfiles && ./install.sh
 ```
 
-Open a new SSH session afterwards. Prompt icons need a [Nerd Font](https://www.nerdfonts.com/) in your terminal, for
-example Cascadia Code NF (Microsoft's, in the [cascadia-code releases](https://github.com/microsoft/cascadia-code/releases)) or
-MesloLGS NF.
+Open a new SSH session afterwards.
+
+Prompt icons need a [Nerd Font](https://www.nerdfonts.com/) on the computer whose terminal you use, also when you connect
+over SSH. Any of these works:
+
+- **MesloLGS NF**, the one [Powerlevel10k recommends](https://github.com/romkatv/powerlevel10k#meslo-nerd-font-patched-for-powerlevel10k);
+- **Cascadia Code NF**, from the [cascadia-code releases](https://github.com/microsoft/cascadia-code/releases);
+- **JetBrainsMono** or **GeistMono**, from the [Nerd Fonts downloads](https://www.nerdfonts.com/font-downloads).
 
 ## What you get
 
@@ -76,7 +81,12 @@ alias with it (without eza, there is no `ll` or `lt`). Every change is tested on
 - `home/.config/shell/person.sh`: the check that keeps scripts and agents on the stock tools.
 - `home/.config/shell/aliases.sh`: the aliases, shared by zsh and bash.
 - `home/.config/micro/`: micro settings and key bindings.
-- `windows/`: the same setup for PowerShell 7 on Windows, installed separately; `install.sh` never touches it.
+
+Windows and macOS have their own steps, kept apart from the Linux setup: `install.sh` never reads these folders, and
+changes for them never go into `install.sh` or `home/`.
+
+- `windows/`: the same setup for PowerShell 7.
+- `macos/`: the Homebrew packages and the PATH line for a Mac, where `install.sh` runs with `--no-packages --no-zsh-switch`.
 
 ## License
 
