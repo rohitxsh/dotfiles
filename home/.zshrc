@@ -23,7 +23,7 @@ alias grep='grep --color=auto'   # Oh My Zsh's own alias silently skips .git, .i
 # Prompt layout; run `p10k configure` to redo it.
 [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 
-# eza, bat, rg, fd, micro and zoxide aliases (shared with bash)
+# eza, bat, fd, micro, zoxide and fzf (shared with bash)
 [[ ! -f ~/.config/shell/aliases.sh ]] || source ~/.config/shell/aliases.sh
 
 # Machine-specific additions (nvm, project aliases, ...) live here, outside the managed files.

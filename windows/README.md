@@ -25,7 +25,7 @@ Open a new terminal tab afterwards, with a Nerd Font such as Cascadia Code NF.
 
 What differs from Linux:
 
-- `cat` and every other built-in command stay stock, because PowerShell functions, unlike aliases in zsh, also reach the
+- `cat` and every other built-in command stay stock, because PowerShell functions, unlike those in zsh, also reach the
   scripts you run. Use `bat` by name.
 - `EDITOR` isn't set. `nano` opens micro.
 - micro uses the Windows clipboard directly.
