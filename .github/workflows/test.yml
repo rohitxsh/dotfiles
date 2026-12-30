@@ -68,6 +68,27 @@ jobs:
           ./install.sh --no-packages | tee third.log
           grep -q 'warning: you had edited ~/.zshrc' third.log
           ls "$HOME"/.zshrc.bak-dotfiles-* >/dev/null
+      - name: After an update, a restore brings back the original; a broken block in ~/.bashrc loses nothing
+        run: |
+          real="$HOME"; HOME=$(mktemp -d); export HOME
+          ln -s "$real/.oh-my-zsh" "$HOME/.oh-my-zsh"
+          echo '# original' > "$HOME/.zshrc"
+          ./install.sh --no-packages
+          # pretend an older release wrote the file
+          echo '# older release' >> "$HOME/.zshrc"
+          sed -i "s/^.*  \.zshrc\$/$(sha256sum "$HOME/.zshrc" | cut -d' ' -f1)  .zshrc/" "$HOME/.local/state/dotfiles/installed.sha256"
+          sleep 1
+          ./install.sh --no-packages | tee update.log
+          test "$(grep -c warning update.log)" = 0
+          test "$(tail -n 1 "$HOME/.zshrc")" != '# older release'
+          ./install.sh --uninstall --restore
+          test "$(cat "$HOME/.zshrc")" = '# original'
+          ./install.sh --no-packages
+          sed -i '/<<< dotfiles <<</d' "$HOME/.bashrc"
+          echo 'export MINE=1' >> "$HOME/.bashrc"
+          cp "$HOME/.bashrc" before
+          if ./install.sh --no-packages; then exit 1; fi
+          cmp before "$HOME/.bashrc"
       - name: Scripts and agents keep the stock tools
         run: |
           test "$(bash -c 'type -t cat')" = file

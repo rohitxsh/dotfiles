@@ -8,8 +8,8 @@
 #   ./install.sh --uninstall      remove the .bashrc block
 #   ./install.sh --uninstall --restore   also put back the newest backup of each file it replaced
 #
-# Safe to re-run. A file it replaces is kept as <file>.bak-dotfiles-<date>, with a warning when you had edited it
-# since the last install (keep personal changes in ~/.zshrc.local instead). Nothing changes for scripts, cron jobs or
+# Safe to re-run. A file of yours that it replaces is kept as <file>.bak-dotfiles-<date>, with a warning when you had
+# edited it since the last install (keep personal changes in ~/.zshrc.local instead). Nothing changes for scripts, cron jobs or
 # AI agents: everything loads only when a person is typing at a prompt (home/.config/shell/person.sh), and a person's
 # SSH login switches to zsh from ~/.bashrc instead of changing the account's login shell.
 set -euo pipefail
@@ -43,9 +43,13 @@ done
 
 say() { printf '== %s\n' "$*"; }
 
-# Remove the managed block from a file (no-op when absent).
+# Remove the managed block from a file (no-op when absent). Without its end line, there is no telling where it stops.
 strip_block() {
   [ -f "$1" ] || return 0
+  if [ "$(grep -cxF "$BEGIN" "$1")" != "$(grep -cxF "$END" "$1")" ]; then
+    echo "$1 has a dotfiles block without its start or end line; delete what is left of the block, then run this again" >&2
+    exit 1
+  fi
   awk -v b="$BEGIN" -v e="$END" '$0 == b {skip=1; next} $0 == e {skip=0; next} !skip' "$1" > "$1.tmp-dotfiles"
   cat "$1.tmp-dotfiles" > "$1"; rm -f "$1.tmp-dotfiles"
 }
@@ -69,18 +73,18 @@ fi
 # The checksum this installer recorded for a file the last time it wrote it (empty when unknown).
 last_written() { [ -f "$STATE" ] && awk -v f="$1" '$2 == f {print $1}' "$STATE" || true; }
 
-# Install a file from home/ unless it is already identical; back up what it replaces, and warn when the file
-# being replaced was edited since this installer last wrote it.
+# Install a file from home/ unless it is already identical. Back up what it replaces, unless that is this installer's
+# own earlier version (a restore must find your file), and warn when you had edited that version.
 put() {
   local src="$DIR/home/$1" dst="$HOME/$1" was now
   mkdir -p "$(dirname "$dst")" "$(dirname "$STATE")"
   now=$(sha256sum "$src" | cut -d' ' -f1)
   if ! { [ -f "$dst" ] && cmp -s "$src" "$dst"; }; then
     if [ -e "$dst" ]; then
-      cp -p "$dst" "$dst.bak-dotfiles-$STAMP"
       was=$(last_written "$1")
-      if [ -n "$was" ] && [ "$(sha256sum "$dst" | cut -d' ' -f1)" != "$was" ]; then
-        echo "   warning: you had edited ~/$1; your version is kept as ~/$1.bak-dotfiles-$STAMP (personal changes belong in ~/.zshrc.local)"
+      if [ "$(sha256sum "$dst" | cut -d' ' -f1)" != "$was" ]; then
+        cp -p "$dst" "$dst.bak-dotfiles-$STAMP"
+        [ -z "$was" ] || echo "   warning: you had edited ~/$1; your version is kept as ~/$1.bak-dotfiles-$STAMP (personal changes belong in ~/.zshrc.local)"
       fi
     fi
     cp "$src" "$dst"

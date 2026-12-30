@@ -65,7 +65,7 @@ On Linux and macOS:
   `--no-zsh-switch`.
 - **Safe to re-run.**
   - The installer runs again without changing anything twice.
-  - It backs up every file it replaces as `<file>.bak-dotfiles-<date>`.
+  - It backs up every file of yours that it replaces as `<file>.bak-dotfiles-<date>`.
   - It pins Oh My Zsh, the theme and the plugins to tested commits (the `PINS` list in `install.sh`).
 - **Your PATH stays the same in zsh.** `~/.zprofile` loads `~/.profile`, so `~/.local/bin`, `~/bin` and the exports there
   apply in zsh too.
@@ -84,12 +84,12 @@ On macOS, always use `--no-packages --no-zsh-switch`, as in its steps.
 ./install.sh --no-packages    skip apt; tools you lack simply get no alias
 ./install.sh --no-zsh-switch  keep bash for SSH logins; the aliases still load in bash
 ./install.sh --uninstall      remove the ~/.bashrc block
-./install.sh --uninstall --restore   also put back the newest backup of each replaced file
+./install.sh --uninstall --restore   also put back your files from their newest backup
 ```
 
 Run it as the user you want to set up; root works too (no sudo needed then). It installs packages with `apt`; on a Linux
 without `apt`, install the tools yourself and use `--no-packages`. A tool your system doesn't package is skipped, and its
-alias with it (without eza, there is no `ll` or `lt`). Every change is tested on four Linux releases.
+alias with it (without eza, there is no `lt`, and `ll` is whatever your system or Oh My Zsh makes it). Every change is tested on four Linux releases.
 
 ## Files
 
